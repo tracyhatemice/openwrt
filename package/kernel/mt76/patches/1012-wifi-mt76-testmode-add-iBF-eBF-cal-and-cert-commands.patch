@@ -231,7 +231,7 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  
  	if (enable) {
  		mt7915_mcu_bss_rfch_tlv(skb, vif, phy);
-@@ -3935,6 +3948,7 @@ int mt7915_mcu_set_vow_band(struct mt791
+@@ -3947,6 +3960,7 @@ int mt7915_mcu_set_vow_band(struct mt791
  
  int mt7915_mcu_set_txbf(struct mt7915_dev *dev, u8 action)
  {
@@ -239,7 +239,7 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  	struct {
  		u8 action;
  		union {
-@@ -3961,7 +3975,6 @@ int mt7915_mcu_set_txbf(struct mt7915_de
+@@ -3973,7 +3987,6 @@ int mt7915_mcu_set_txbf(struct mt7915_de
  		.action = action,
  	};
  
@@ -247,7 +247,7 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  	switch (action) {
  	case MT_BF_SOUNDING_ON:
  		req.snd.snd_mode = MT_BF_PROCESSING;
-@@ -5110,6 +5123,9 @@ int mt7915_mcu_set_txbf_sound_info(struc
+@@ -5122,6 +5135,9 @@ int mt7915_mcu_set_txbf_sound_info(struc
  		req.he_opt = v2;
  		req.glo_opt = v3;
  		break;

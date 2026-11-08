@@ -335,7 +335,7 @@ VoW support lands upstream.
  		debugfs_create_u32("dfs_hw_pattern", 0400, dir,
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -4168,6 +4168,114 @@ int mt7915_mcu_set_vow_band(struct mt791
+@@ -4180,6 +4180,114 @@ int mt7915_mcu_set_vow_band(struct mt791
  				 &req, sizeof(req), false);
  }
  

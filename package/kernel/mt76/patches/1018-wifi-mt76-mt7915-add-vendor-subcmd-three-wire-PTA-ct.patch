@@ -27,7 +27,7 @@ Signed-off-by: StanleyYP Wang <StanleyYP.Wang@mediatek.com>
  	MCU_EXT_CMD_CSI_CTRL = 0xc2,
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -4998,37 +4998,33 @@ void mt7915_mcu_set_dynalgo(struct mt791
+@@ -5010,37 +5010,33 @@ void mt7915_mcu_set_dynalgo(struct mt791
  			&req, sizeof(req), false);
  }
  
