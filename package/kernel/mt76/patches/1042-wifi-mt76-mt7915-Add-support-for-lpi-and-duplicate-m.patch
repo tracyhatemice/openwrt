@@ -86,7 +86,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  
 --- a/mt76.h
 +++ b/mt76.h
-@@ -980,6 +980,9 @@ struct mt76_phy {
+@@ -982,6 +982,9 @@ struct mt76_phy {
  	u8 macaddr[ETH_ALEN];
  
  	int txpower_cur;
@@ -96,7 +96,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  	u8 antenna_mask;
  	u16 chainmask;
  
-@@ -2133,7 +2136,7 @@ mt76_mcu_skb_send_msg(struct mt76_dev *d
+@@ -2177,7 +2180,7 @@ mt76_mcu_skb_send_msg(struct mt76_dev *d
  void mt76_set_irq_mask(struct mt76_dev *dev, u32 addr, u32 clear, u32 set);
  
  struct device_node *
@@ -123,7 +123,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  	MT_TX_FRAG_FIRST,
 --- a/mt76_connac_mac.c
 +++ b/mt76_connac_mac.c
-@@ -601,7 +601,8 @@ void mt76_connac2_mac_write_txwi(struct
+@@ -600,7 +600,8 @@ void mt76_connac2_mac_write_txwi(struct
  							beacon, multicast);
  		u32 val = MT_TXD6_FIXED_BW;
  		u8 spe_idx = mt76_connac_spe_idx(mphy->antenna_mask);
@@ -133,7 +133,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  		/* hardware won't add HTC for mgmt/ctrl frame */
  		txwi[2] |= cpu_to_le32(MT_TXD2_HTC_VLD);
  
-@@ -620,7 +621,9 @@ void mt76_connac2_mac_write_txwi(struct
+@@ -619,7 +620,9 @@ void mt76_connac2_mac_write_txwi(struct
  		 */
  		if (!spe_idx && hweight8(mphy->antenna_mask) > 1)
  			spe_idx = 24 + phy_idx;
@@ -146,7 +146,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  	}
 --- a/mt76_connac_mcu.h
 +++ b/mt76_connac_mcu.h
-@@ -1337,6 +1337,7 @@ enum {
+@@ -1339,6 +1339,7 @@ enum {
  	MCU_EXT_CMD_SWLNA_ACI_CTRL = 0xc0,
  	MCU_EXT_CMD_CSI_CTRL = 0xc2,
  	MCU_EXT_CMD_IPI_HIST_SCAN = 0xc5,
@@ -198,7 +198,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  static void
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -1608,7 +1608,8 @@ mt7915_mcu_set_spe_idx(struct mt7915_dev
+@@ -1606,7 +1606,8 @@ mt7915_mcu_set_spe_idx(struct mt7915_dev
  	struct mt7915_vif *mvif = (struct mt7915_vif *)vif->drv_priv;
  	struct mt7915_sta *msta = (struct mt7915_sta *)sta->drv_priv;
  	struct mt76_phy *mphy = mvif->phy->mt76;
@@ -208,7 +208,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  
  	return mt7915_mcu_set_fixed_rate_ctrl(dev, vif, sta, &msta->wcid,
  					      &spe_idx, RATE_PARAM_SPE_UPDATE);
-@@ -3619,6 +3620,22 @@ mt7915_update_txpower(struct mt7915_phy
+@@ -3617,6 +3618,22 @@ mt7915_update_txpower(struct mt7915_phy
  		mphy->txpower_cur = e2p_power_limit;
  }
  
@@ -231,7 +231,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  int mt7915_mcu_set_txpower_sku(struct mt7915_phy *phy)
  {
  #define TX_POWER_LIMIT_TABLE_RATE	0
-@@ -3649,14 +3666,37 @@ int mt7915_mcu_set_txpower_sku(struct mt
+@@ -3647,14 +3664,37 @@ int mt7915_mcu_set_txpower_sku(struct mt
  		mt7915_update_txpower(phy, tx_power);
  		return 0;
  	}
@@ -271,7 +271,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  	skb_put_data(skb, &la.mcs[0], len[SKU_HT_BW20]);
  	skb_put_data(skb, &la.mcs[1], len[SKU_HT_BW40]);
  
-@@ -3685,8 +3725,34 @@ int mt7915_mcu_set_txpower_sku(struct mt
+@@ -3683,8 +3723,34 @@ int mt7915_mcu_set_txpower_sku(struct mt
  	hdr.limit_type = TX_POWER_LIMIT_TABLE_PATH;
  	skb_put_data(skb, &hdr, sizeof(hdr));
  	skb_put_data(skb, &la.path.cck, sizeof(la.path.cck));
@@ -308,7 +308,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  
  	/* HT20 and HT40 */
  	skb_put_data(skb, &la.path.ru[3], sizeof(la.path.ru[3]));
-@@ -3771,6 +3837,21 @@ int mt7915_mcu_get_txpower_sku(struct mt
+@@ -3769,6 +3835,21 @@ int mt7915_mcu_get_txpower_sku(struct mt
  	return 0;
  }
  
@@ -332,7 +332,7 @@ Signed-off-by: Allen Ye <allen.ye@mediatek.com>
  {
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -888,6 +888,7 @@ void mt7915_csi_mac_filter_clear(struct
+@@ -890,6 +890,7 @@ void mt7915_csi_mac_filter_clear(struct
  void mt7915_vendor_amnt_fill_rx(struct mt7915_phy *phy, struct sk_buff *skb);
  int mt7915_vendor_amnt_sta_remove(struct mt7915_phy *phy,
  				  struct ieee80211_sta *sta);

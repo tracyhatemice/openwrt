@@ -38,7 +38,7 @@ Signed-off-by: Chen Minqiang <ptpt52@gmail.com>
 
 --- a/tx.c
 +++ b/tx.c
-@@ -608,6 +608,7 @@ mt76_txq_schedule_list(struct mt76_phy *
+@@ -625,6 +625,7 @@ mt76_txq_schedule_list(struct mt76_phy *
  
  	while (1) {
  		int n_frames = 0;
@@ -46,7 +46,7 @@ Signed-off-by: Chen Minqiang <ptpt52@gmail.com>
  
  		txq = ieee80211_next_txq(phy->hw, qid);
  		if (!txq)
-@@ -618,7 +619,11 @@ mt76_txq_schedule_list(struct mt76_phy *
+@@ -635,7 +636,11 @@ mt76_txq_schedule_list(struct mt76_phy *
  		if (!wcid)
  			continue;
  
