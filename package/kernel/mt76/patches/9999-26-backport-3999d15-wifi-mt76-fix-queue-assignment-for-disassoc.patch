@@ -25,7 +25,7 @@ OpenWrt-Drop-When: package/kernel/mt76/Makefile PKG_SOURCE_VERSION contains
 
 --- a/tx.c
 +++ b/tx.c
-@@ -737,6 +737,7 @@ mt76_txq_schedule_pending_wcid(struct mt
+@@ -754,6 +754,7 @@ mt76_txq_schedule_pending_wcid(struct mt
  		    (!(wcid->tx_info & MT_WCID_TX_INFO_SET) ||
  		     !ieee80211_is_bufferable_mmpdu(skb) ||
  		     ieee80211_is_deauth(hdr->frame_control) ||
