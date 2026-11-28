@@ -75,7 +75,7 @@
  	mt7915_mcu_add_sta(dev, vif, sta, CONN_STATE_DISCONNECT, true);
 --- a/mt7915/init.c
 +++ b/mt7915/init.c
-@@ -1345,6 +1345,7 @@ int mt7915_register_device(struct mt7915
+@@ -1344,6 +1344,7 @@ int mt7915_register_device(struct mt7915
  	dev->phy.mt76 = &dev->mt76.phy;
  	dev->mt76.phy.priv = &dev->phy;
  	INIT_WORK(&dev->rc_work, mt7915_mac_sta_rc_work);
@@ -83,7 +83,7 @@
  	INIT_DELAYED_WORK(&dev->mphy.mac_work, mt7915_mac_work);
  	INIT_DELAYED_WORK(&dev->scs_work, mt7915_mcu_scs_sta_poll);
  	INIT_LIST_HEAD(&dev->sta_rc_list);
-@@ -1444,6 +1445,7 @@ void mt7915_unregister_device(struct mt7
+@@ -1443,6 +1444,7 @@ void mt7915_unregister_device(struct mt7
  	mt7915_coredump_unregister(dev);
  	mt7915_unregister_thermal(&dev->phy);
  	mt76_unregister_device(&dev->mt76);

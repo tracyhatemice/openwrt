@@ -12,7 +12,7 @@ at false, as before.
 ---
 --- a/mt7915/init.c
 +++ b/mt7915/init.c
-@@ -656,8 +656,6 @@ mt7915_init_led_mux(struct mt7915_dev *d
+@@ -655,8 +655,6 @@ mt7915_init_led_mux(struct mt7915_dev *d
  
  void mt7915_vow_init(struct mt7915_dev *dev)
  {
@@ -21,7 +21,7 @@ at false, as before.
  	mt7915_mcu_set_vow_drr_ctrl(dev, NULL, VOW_DRR_CTRL_AIRTIME_DEFICIT_BOUND, 0);
  	mt7915_mcu_set_vow_drr_ctrl(dev, NULL, VOW_DRR_CTRL_AIRTIME_QUANTUM_ALL, 0);
  	mt7915_mcu_set_vow_feature_ctrl(dev);
-@@ -1358,6 +1356,11 @@ int mt7915_register_device(struct mt7915
+@@ -1357,6 +1355,11 @@ int mt7915_register_device(struct mt7915
  
  	INIT_WORK(&dev->wmm_pbc_work, mt7915_mcu_wmm_pbc_work);
  
