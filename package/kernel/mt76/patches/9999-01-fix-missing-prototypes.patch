@@ -1,6 +1,6 @@
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -858,6 +858,27 @@ int mt7915_mmio_wed_init(struct mt7915_d
+@@ -862,6 +862,27 @@ int mt7915_mmio_wed_init(struct mt7915_d
  			 bool pci, int *irq);
  
  #ifdef CONFIG_MTK_VENDOR

@@ -18,7 +18,7 @@ hunk, which upstream mt76 already provides at our pin.
 
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -509,12 +509,19 @@ static void
+@@ -583,12 +583,19 @@ static void
  mt7915_mcu_rx_bss_acq_pkt_cnt(struct mt7915_dev *dev, struct sk_buff * skb)
  {
  	struct mt7915_mcu_bss_acq_pkt_cnt_event *event = (struct mt7915_mcu_bss_acq_pkt_cnt_event *)skb->data;
@@ -60,7 +60,7 @@ hunk, which upstream mt76 already provides at our pin.
  		return;
 --- a/mt76.h
 +++ b/mt76.h
-@@ -1656,8 +1656,8 @@ static inline bool mt76_testmode_enabled
+@@ -1697,8 +1697,8 @@ static inline bool mt76_testmode_enabled
  static inline struct mt76_wcid *
  mt76_testmode_first_entry(struct mt76_phy *phy)
  {
@@ -71,7 +71,7 @@ hunk, which upstream mt76 already provides at our pin.
  
  	return list_first_entry(&phy->test.tm_entry_list,
  				typeof(struct mt76_wcid),
-@@ -1688,7 +1688,7 @@ mt76_testmode_entry_data(struct mt76_phy
+@@ -1729,7 +1729,7 @@ mt76_testmode_entry_data(struct mt76_phy
  #define mt76_tm_for_each_entry(phy, wcid, ed)					\
  	for (wcid = mt76_testmode_first_entry(phy),				\
  	     ed = mt76_testmode_entry_data(phy, wcid);				\

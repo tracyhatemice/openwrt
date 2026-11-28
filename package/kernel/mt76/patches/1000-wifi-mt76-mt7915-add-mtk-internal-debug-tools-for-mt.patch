@@ -68,7 +68,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  
  /** global debugfs **/
  
-@@ -529,6 +532,9 @@ mt7915_fw_debug_wm_set(void *data, u64 v
+@@ -521,10 +524,18 @@ mt7915_fw_debug_wm_set(void *data, u64 v
  	int ret;
  
  	dev->fw.debug_wm = val ? MCU_FW_LOG_TO_HOST : 0;
@@ -76,32 +76,18 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
 +	dev->fw.debug_wm = val;
 +#endif
  
- 	if (dev->fw.debug_bin)
- 		val = 16;
-@@ -553,6 +559,9 @@ mt7915_fw_debug_wm_set(void *data, u64 v
- 		if (ret)
- 			goto out;
- 	}
+ 	ret = mt7915_mcu_fw_debug_set(dev, MCU_FW_LOG_WM, false);
+ 	if (ret)
+ 		dev->fw.debug_wm = 0;
 +#ifdef MTK_DEBUG
-+	mt7915_mcu_fw_dbg_ctrl(dev, 68, !!val);
-+#endif
- 
- 	/* WM CPU info record control */
- 	mt76_clear(dev, MT_CPU_UTIL_CTRL, BIT(0));
-@@ -561,6 +570,12 @@ mt7915_fw_debug_wm_set(void *data, u64 v
- 	mt76_wr(dev, MT_MCU_WM_CIRQ_IRQ_MASK_CLR_ADDR, BIT(5));
- 	mt76_wr(dev, MT_MCU_WM_CIRQ_IRQ_SOFT_ADDR, BIT(5));
- 
-+#ifdef MTK_DEBUG
-+	if (dev->fw.debug_bin & BIT(3))
++	else if (dev->fw.debug_bin & BIT(3))
 +		/* use bit 7 to indicate v2 magic number */
 +		dev->fw.debug_wm |= BIT(7);
 +#endif
-+
- out:
- 	if (ret)
- 		dev->fw.debug_wm = 0;
-@@ -573,7 +588,11 @@ mt7915_fw_debug_wm_get(void *data, u64 *
+ 
+ 	return ret;
+ }
+@@ -534,7 +545,11 @@ mt7915_fw_debug_wm_get(void *data, u64 *
  {
  	struct mt7915_dev *dev = data;
  
@@ -114,7 +100,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  
  	return 0;
  }
-@@ -648,16 +667,30 @@ mt7915_fw_debug_bin_set(void *data, u64
+@@ -603,16 +618,30 @@ mt7915_fw_debug_bin_set(void *data, u64
  	};
  	struct mt7915_dev *dev = data;
  
@@ -148,7 +134,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	return mt7915_fw_debug_wm_set(dev, dev->fw.debug_wm);
  }
  
-@@ -1354,6 +1387,11 @@ int mt7915_init_debugfs(struct mt7915_ph
+@@ -1309,6 +1338,11 @@ int mt7915_init_debugfs(struct mt7915_ph
  	if (!ext_phy)
  		dev->debugfs_dir = dir;
  
@@ -160,7 +146,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	return 0;
  }
  
-@@ -1366,6 +1404,12 @@ mt7915_debugfs_write_fwlog(struct mt7915
+@@ -1321,6 +1355,12 @@ mt7915_debugfs_write_fwlog(struct mt7915
  	void *dest;
  
  	spin_lock_irqsave(&lock, flags);
@@ -173,7 +159,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	dest = relay_reserve(dev->relay_fwlog, hdrlen + len + 4);
  	if (dest) {
  		*(u32 *)dest = hdrlen + len;
-@@ -1394,17 +1438,50 @@ void mt7915_debugfs_rx_fw_monitor(struct
+@@ -1349,17 +1389,50 @@ void mt7915_debugfs_rx_fw_monitor(struct
  		.msg_type = cpu_to_le16(PKT_TYPE_RX_FW_MONITOR),
  	};
  
@@ -228,8 +214,8 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	if (dev->relay_fwlog)
 --- a/mt7915/mac.c
 +++ b/mt7915/mac.c
-@@ -287,6 +287,10 @@ mt7915_mac_fill_rx(struct mt7915_dev *de
- 	__le16 fc = 0;
+@@ -288,6 +288,10 @@ mt7915_mac_fill_rx(struct mt7915_dev *de
+ 	u8 sec_mode;
  	int idx;
  
 +#ifdef MTK_DEBUG
@@ -239,7 +225,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	memset(status, 0, sizeof(*status));
  
  	if ((rxd1 & MT_RXD1_NORMAL_BAND_IDX) && !phy->mt76->band_idx) {
-@@ -467,6 +471,10 @@ mt7915_mac_fill_rx(struct mt7915_dev *de
+@@ -472,6 +476,10 @@ mt7915_mac_fill_rx(struct mt7915_dev *de
  	}
  
  	hdr_gap = (u8 *)rxd - skb->data + 2 * remove_pad;
@@ -250,7 +236,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	if (hdr_trans && ieee80211_has_morefrags(fc)) {
  		struct ieee80211_vif *vif;
  		int err;
-@@ -794,6 +802,12 @@ int mt7915_tx_prepare_skb(struct mt76_de
+@@ -799,6 +807,12 @@ int mt7915_tx_prepare_skb(struct mt76_de
  	tx_info->buf[1].skip_unmap = true;
  	tx_info->nbuf = MT_CT_DMA_BUF_NUM;
  
@@ -265,17 +251,17 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  
 --- a/mt7915/main.c
 +++ b/mt7915/main.c
-@@ -258,6 +258,7 @@ static int mt7915_add_interface(struct i
- 	mvif->sta.wcid.idx = idx;
- 	mvif->sta.wcid.tx_info |= MT_WCID_TX_INFO_SET;
+@@ -260,6 +260,7 @@ static int mt7915_add_interface(struct i
  	mt76_wcid_init(&mvif->sta.wcid, phy->mt76->band_idx);
+ 	mt76_wcid_rx_group_pn_set(&mvif->sta.wcid, vif,
+ 				  &mvif->mt76.rx_group_pn);
 +	mvif->sta.vif = mvif;
  
  	/* init Default QoS map, defined in section 2.3 of RFC8325.
  	 * Three most significant bits of DSCP are used as UP.
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -240,6 +240,11 @@ mt7915_mcu_send_message(struct mt76_dev
+@@ -252,6 +252,11 @@ mt7915_mcu_send_message(struct mt76_dev
  
  	mt7915_mcu_set_timeout(mdev, cmd);
  
@@ -287,7 +273,17 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	return mt76_tx_queue_skb_raw(dev, mdev->q_mcu[qid], skb, 0);
  }
  
-@@ -2490,7 +2495,10 @@ static int mt7915_red_set_watermark(stru
+@@ -2460,6 +2465,9 @@ int mt7915_mcu_fw_debug_set(struct mt791
+ 		if (ret)
+ 			return ret;
+ 	}
++#ifdef MTK_DEBUG
++	mt7915_mcu_fw_dbg_ctrl(dev, 68, en && rx);
++#endif
+ 
+ 	mt76_clear(dev, MT_CPU_UTIL_CTRL, BIT(0));
+ 	mt76_wr(dev, MT_DIC_CMD_REG_CMD, BIT(2) | BIT(13) |
+@@ -2644,7 +2652,10 @@ static int mt7915_red_set_watermark(stru
  				 sizeof(req), false);
  }
  
@@ -299,8 +295,8 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  {
  #define RED_DISABLE		0
  #define RED_BY_WA_ENABLE	2
-@@ -4463,6 +4471,23 @@ out:
- 	return ret;
+@@ -4586,6 +4597,23 @@ int mt7915_mcu_wed_wa_tx_stats(struct mt
+ 				 MT76_MCU_CMD_READ, &req, len, false);
  }
  
 +#ifdef MTK_DEBUG
@@ -323,7 +319,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  int mt7915_mcu_rf_regval(struct mt7915_dev *dev, u32 regidx, u32 *val, bool set)
  {
  	struct {
-@@ -4495,3 +4520,22 @@ int mt7915_mcu_rf_regval(struct mt7915_d
+@@ -4620,3 +4648,22 @@ int mt7915_mcu_rf_regval(struct mt7915_d
  
  	return 0;
  }
@@ -348,7 +344,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
 +#endif
 --- a/mt7915/mcu.h
 +++ b/mt7915/mcu.h
-@@ -301,6 +301,10 @@ enum {
+@@ -321,6 +321,10 @@ enum {
  	MCU_WA_PARAM_PDMA_RX = 0x04,
  	MCU_WA_PARAM_CPU_UTIL = 0x0b,
  	MCU_WA_PARAM_RED = 0x0e,
@@ -418,7 +414,7 @@ Subject: [PATCH 01/70] wifi: mt76: mt7915: add mtk internal debug tools for
  	bool wmm_pbc_enable;
  	struct work_struct wmm_pbc_work;
  	u32 adie_type;
-@@ -680,4 +716,24 @@ void mt7915_sta_add_debugfs(struct ieee8
+@@ -684,4 +720,24 @@ void mt7915_sta_add_debugfs(struct ieee8
  int mt7915_mmio_wed_init(struct mt7915_dev *dev, void *pdev_ptr,
  			 bool pci, int *irq);
  

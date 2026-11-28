@@ -22,7 +22,7 @@ Signed-off-by: MeiChia Chiu <meichia.chiu@mediatek.com>
 
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -5263,6 +5263,17 @@ int mt7915_mcu_set_rfeature_trig_type(st
+@@ -5389,6 +5389,17 @@ int mt7915_mcu_set_rfeature_trig_type(st
  		return 0;
  	}
  }
@@ -42,7 +42,7 @@ Signed-off-by: MeiChia Chiu <meichia.chiu@mediatek.com>
  #ifdef MTK_DEBUG
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -891,6 +891,7 @@ void mt7915_vendor_amnt_fill_rx(struct m
+@@ -895,6 +895,7 @@ void mt7915_vendor_amnt_fill_rx(struct m
  int mt7915_vendor_amnt_sta_remove(struct mt7915_phy *phy,
  				  struct ieee80211_sta *sta);
  int mt7915_mcu_set_lpi(struct mt7915_phy *phy, bool en);
