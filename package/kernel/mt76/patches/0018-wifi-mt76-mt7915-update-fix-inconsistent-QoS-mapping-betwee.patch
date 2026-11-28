@@ -28,9 +28,9 @@ Signed-off-by: Benjamin Lin <benjamin-jw.lin@mediatek.com>
  
  	mutex_lock(&dev->mt76.mutex);
  
-@@ -259,6 +259,22 @@ static int mt7915_add_interface(struct i
- 	mvif->sta.wcid.tx_info |= MT_WCID_TX_INFO_SET;
- 	mt76_wcid_init(&mvif->sta.wcid, phy->mt76->band_idx);
+@@ -261,6 +261,22 @@ static int mt7915_add_interface(struct i
+ 	mt76_wcid_rx_group_pn_set(&mvif->sta.wcid, vif,
+ 				  &mvif->mt76.rx_group_pn);
  
 +	/* init Default QoS map, defined in section 2.3 of RFC8325.
 +	 * Three most significant bits of DSCP are used as UP.
@@ -51,7 +51,7 @@ Signed-off-by: Benjamin Lin <benjamin-jw.lin@mediatek.com>
  	mt7915_mac_wtbl_update(dev, idx,
  			       MT_WTBL_UPDATE_ADM_COUNT_CLEAR);
  
-@@ -1783,6 +1799,66 @@ mt7915_set_frag_threshold(struct ieee802
+@@ -1790,6 +1806,66 @@ mt7915_set_frag_threshold(struct ieee802
  }
  
  static int
@@ -118,7 +118,7 @@ Signed-off-by: Benjamin Lin <benjamin-jw.lin@mediatek.com>
  mt7915_set_radar_background(struct ieee80211_hw *hw,
  			    struct cfg80211_chan_def *chandef)
  {
-@@ -1928,6 +2004,7 @@ const struct ieee80211_ops mt7915_ops =
+@@ -1935,6 +2011,7 @@ const struct ieee80211_ops mt7915_ops =
  	.add_twt_setup = mt7915_mac_add_twt_setup,
  	.twt_teardown_request = mt7915_twt_teardown_request,
  	.set_frag_threshold = mt7915_set_frag_threshold,

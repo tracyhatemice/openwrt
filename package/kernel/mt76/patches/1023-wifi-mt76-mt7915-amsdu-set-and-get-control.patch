@@ -12,7 +12,7 @@ Subject: [PATCH 1023/1051] wifi: mt76: mt7915: amsdu set and get control
 
 --- a/mt7915/mac.c
 +++ b/mt7915/mac.c
-@@ -2007,6 +2007,13 @@ static void mt7915_mac_severe_check(stru
+@@ -2080,6 +2080,13 @@ static void mt7915_mac_severe_check(stru
  	dev->ple1_sts = ple_err;
  }
  
@@ -28,7 +28,7 @@ Subject: [PATCH 1023/1051] wifi: mt76: mt7915: amsdu set and get control
  {
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -839,6 +839,7 @@ int mt7915_mmio_wed_init(struct mt7915_d
+@@ -843,6 +843,7 @@ int mt7915_mmio_wed_init(struct mt7915_d
  			 bool pci, int *irq);
  
  #ifdef CONFIG_MTK_VENDOR

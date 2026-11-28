@@ -24,7 +24,7 @@ Signed-off-by: Chad Monroe <chad@monroe.io>
 
 --- a/mt76_connac_mcu.c
 +++ b/mt76_connac_mcu.c
-@@ -1012,7 +1012,7 @@ void mt76_connac_mcu_wtbl_smps_tlv(struc
+@@ -1027,7 +1027,7 @@ void mt76_connac_mcu_wtbl_smps_tlv(struc
  	tlv = mt76_connac_mcu_add_nested_tlv(skb, WTBL_SMPS, sizeof(*smps),
  					     wtbl_tlv, sta_wtbl);
  	smps = (struct wtbl_smps *)tlv;
@@ -35,7 +35,7 @@ Signed-off-by: Chad Monroe <chad@monroe.io>
  
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -1614,9 +1614,8 @@ mt7915_mcu_get_mmps_mode(enum ieee80211_
+@@ -1306,9 +1306,8 @@ mt7915_mcu_get_mmps_mode(enum ieee80211_
  	case IEEE80211_SMPS_OFF:
  		return MCU_MMPS_DISABLE;
  	case IEEE80211_SMPS_STATIC:
@@ -48,7 +48,7 @@ Signed-off-by: Chad Monroe <chad@monroe.io>
  	}
 --- a/mt7996/mcu.c
 +++ b/mt7996/mcu.c
-@@ -2358,9 +2358,8 @@ mt7996_mcu_get_mmps_mode(enum ieee80211_
+@@ -2445,9 +2445,8 @@ mt7996_mcu_get_mmps_mode(enum ieee80211_
  	case IEEE80211_SMPS_OFF:
  		return MCU_MMPS_DISABLE;
  	case IEEE80211_SMPS_STATIC:

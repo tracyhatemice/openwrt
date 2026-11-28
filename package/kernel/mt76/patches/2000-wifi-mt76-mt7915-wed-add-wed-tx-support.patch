@@ -15,7 +15,7 @@ Signed-off-by: Sujuan Chen <sujuan.chen@mediatek.com>
 
 --- a/mt76_connac.h
 +++ b/mt76_connac.h
-@@ -197,6 +197,7 @@ struct mt76_connac_sta_key_conf {
+@@ -198,6 +198,7 @@ struct mt76_connac_sta_key_conf {
  };
  
  #define MT_TXP_MAX_BUF_NUM		6
@@ -25,7 +25,7 @@ Signed-off-by: Sujuan Chen <sujuan.chen@mediatek.com>
  	__le16 flags;
 --- a/mt7915/mac.c
 +++ b/mt7915/mac.c
-@@ -868,9 +868,9 @@ u32 mt7915_wed_init_buf(void *ptr, dma_a
+@@ -873,9 +873,9 @@ u32 mt7915_wed_init_buf(void *ptr, dma_a
  
  	txp->token = cpu_to_le16(token_id);
  	txp->nbuf = 1;
@@ -37,7 +37,7 @@ Signed-off-by: Sujuan Chen <sujuan.chen@mediatek.com>
  }
  
  static void
-@@ -919,6 +919,7 @@ mt7915_mac_tx_free(struct mt7915_dev *de
+@@ -924,6 +924,7 @@ mt7915_mac_tx_free(struct mt7915_dev *de
  	LIST_HEAD(free_list);
  	void *end = data + len;
  	bool v3, wake = false;
@@ -45,7 +45,7 @@ Signed-off-by: Sujuan Chen <sujuan.chen@mediatek.com>
  	u16 total, count = 0;
  	u32 txd = le32_to_cpu(free->txd);
  	__le32 *cur_info;
-@@ -988,12 +989,15 @@ mt7915_mac_tx_free(struct mt7915_dev *de
+@@ -993,12 +994,15 @@ mt7915_mac_tx_free(struct mt7915_dev *de
  			txwi = mt76_token_release(mdev, msdu, &wake);
  			if (!txwi)
  				continue;

@@ -35,7 +35,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  
  #define to_rssi(field, rcpi)	((FIELD_GET(field, rcpi) - 220) / 2)
  
-@@ -1974,6 +1975,21 @@ static void mt7915_mac_severe_check(stru
+@@ -2047,6 +2048,21 @@ static void mt7915_mac_severe_check(stru
  	dev->ple1_sts = ple_err;
  }
  
@@ -57,7 +57,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  void mt7915_mac_sta_rc_work(struct work_struct *work)
  {
  	struct mt7915_dev *dev = container_of(work, struct mt7915_dev, rc_work);
-@@ -1996,6 +2012,13 @@ void mt7915_mac_sta_rc_work(struct work_
+@@ -2075,6 +2091,13 @@ void mt7915_mac_sta_rc_work(struct work_
  		sta = container_of((void *)msta, struct ieee80211_sta, drv_priv);
  		vif = container_of((void *)msta->vif, struct ieee80211_vif, drv_priv);
  
@@ -73,7 +73,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  			       IEEE80211_RC_BW_CHANGED))
 --- a/mt7915/main.c
 +++ b/mt7915/main.c
-@@ -893,6 +893,10 @@ int mt7915_mac_sta_event(struct mt76_dev
+@@ -896,6 +896,10 @@ int mt7915_mac_sta_event(struct mt76_dev
  	struct mt7915_dev *dev = container_of(mdev, struct mt7915_dev, mt76);
  	struct mt7915_sta *msta = (struct mt7915_sta *)sta->drv_priv;
  	struct mt7915_vif *mvif = (struct mt7915_vif *)vif->drv_priv;
@@ -84,7 +84,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  	int i, ret;
  	u32 addr;
  
-@@ -912,6 +916,11 @@ int mt7915_mac_sta_event(struct mt76_dev
+@@ -915,6 +919,11 @@ int mt7915_mac_sta_event(struct mt76_dev
  		ret = mt7915_mcu_add_rate_ctrl(dev, vif, sta, &msta->wcid, false);
  		if (ret)
  			return ret;
@@ -98,7 +98,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  		msta->wcid.sta = 1;
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -4678,6 +4678,472 @@ mt7915_mcu_report_csi(struct mt7915_dev
+@@ -4804,6 +4804,472 @@ mt7915_mcu_report_csi(struct mt7915_dev
  
  	return 0;
  }
@@ -573,7 +573,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  #ifdef MTK_DEBUG
 --- a/mt7915/mcu.h
 +++ b/mt7915/mcu.h
-@@ -452,10 +452,14 @@ enum {
+@@ -472,10 +472,14 @@ enum {
  	RATE_PARAM_FIXED = 3,
  	RATE_PARAM_MMPS_UPDATE = 5,
  	RATE_PARAM_FIXED_HE_LTF = 7,
@@ -589,7 +589,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  };
  
  #define RATE_CFG_MCS			GENMASK(3, 0)
-@@ -467,6 +471,9 @@ enum {
+@@ -487,6 +491,9 @@ enum {
  #define RATE_CFG_PHY_TYPE		GENMASK(27, 24)
  #define RATE_CFG_HE_LTF			GENMASK(31, 28)
  
@@ -599,7 +599,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  enum {
  	TX_POWER_LIMIT_ENABLE,
  	TX_POWER_LIMIT_PATH_ENABLE = 0x3,
-@@ -639,5 +646,203 @@ enum CSI_CHAIN_TYPE {
+@@ -659,5 +666,203 @@ enum CSI_CHAIN_TYPE {
  #define OFDMA_UL                       BIT(1)
  #define MUMIMO_DL                      BIT(2)
  #define MUMIMO_UL                      BIT(3)
@@ -805,7 +805,7 @@ Subject: [PATCH 1004/1051] wifi: mt76: mt7915: certification patches
  #endif
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -819,6 +819,19 @@ int mt7915_mmio_wed_init(struct mt7915_d
+@@ -823,6 +823,19 @@ int mt7915_mmio_wed_init(struct mt7915_d
  			 bool pci, int *irq);
  
  #ifdef CONFIG_MTK_VENDOR
