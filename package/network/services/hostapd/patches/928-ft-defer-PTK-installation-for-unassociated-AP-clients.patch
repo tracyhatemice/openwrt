@@ -30,7 +30,7 @@ Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+E
 
 --- a/src/ap/wpa_auth.h
 +++ b/src/ap/wpa_auth.h
-@@ -419,6 +419,7 @@ struct wpa_auth_callbacks {
+@@ -421,6 +421,7 @@ struct wpa_auth_callbacks {
  				   const u8 *eapol, size_t eapol_len);
  #ifdef CONFIG_IEEE80211R_AP
  	struct wpa_state_machine * (*add_sta)(void *ctx, const u8 *sta_addr);
@@ -69,7 +69,7 @@ Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+E
  		return;
 --- a/src/ap/wpa_auth_glue.c
 +++ b/src/ap/wpa_auth_glue.c
-@@ -1335,9 +1335,15 @@ static int hostapd_wpa_auth_add_sta_ft(v
+@@ -1426,9 +1426,15 @@ static int hostapd_wpa_auth_add_sta_ft(v
  		 * previous association. */
  		wpa_printf(MSG_DEBUG,
  			   "FT: Remove and re-add driver STA entry after successful FT authentication");
