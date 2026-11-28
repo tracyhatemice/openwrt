@@ -15,7 +15,7 @@ Signed-off-by: Peter Chiu <chui-hao.chiu@mediatek.com>
 
 --- a/mt76.h
 +++ b/mt76.h
-@@ -465,6 +465,7 @@ struct mt76_txwi_cache {
+@@ -477,6 +477,7 @@ struct mt76_txwi_cache {
  	dma_addr_t dma_addr;
  
  	u8 phy_idx;
@@ -25,7 +25,7 @@ Signed-off-by: Peter Chiu <chui-hao.chiu@mediatek.com>
  		struct sk_buff *skb;
 --- a/mt7915/mac.c
 +++ b/mt7915/mac.c
-@@ -801,6 +801,8 @@ int mt7915_tx_prepare_skb(struct mt76_de
+@@ -806,6 +806,8 @@ int mt7915_tx_prepare_skb(struct mt76_de
  	if (id < 0)
  		return id;
  

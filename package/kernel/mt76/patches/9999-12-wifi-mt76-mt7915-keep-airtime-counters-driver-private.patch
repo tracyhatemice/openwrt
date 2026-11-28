@@ -1,6 +1,6 @@
 --- a/mt76.h
 +++ b/mt76.h
-@@ -369,16 +369,12 @@ struct mt76_sta_stats {
+@@ -375,16 +375,12 @@ struct mt76_sta_stats {
  	u32 tx_packets;		/* unit: MSDU */
  	u32 tx_retries;
  	u32 tx_failed;
@@ -19,7 +19,7 @@
  enum mt76_wcid_flags {
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -553,6 +553,7 @@ mt7915_mcu_rx_all_sta_info_event(struct
+@@ -627,6 +627,7 @@ mt7915_mcu_rx_all_sta_info_event(struct
  		bool clear;
  		struct mt76_wcid *wcid;
  		struct ieee80211_sta *sta;
@@ -27,7 +27,7 @@
  		u32 prev_tx_airtime, prev_rx_airtime, diff_tx_airtime, diff_rx_airtime;
  
  		switch (res->tag) {
-@@ -574,28 +575,29 @@ mt7915_mcu_rx_all_sta_info_event(struct
+@@ -648,28 +649,29 @@ mt7915_mcu_rx_all_sta_info_event(struct
  				rcu_read_unlock();
  				continue;
  			}
@@ -74,7 +74,7 @@
  						clear = true;
  
  						dev_dbg(dev->mt76.dev,
-@@ -604,8 +606,8 @@ mt7915_mcu_rx_all_sta_info_event(struct
+@@ -678,8 +680,8 @@ mt7915_mcu_rx_all_sta_info_event(struct
  							ac,
  							le32_to_cpu(res->airtime[i].tx[lmac_ac]),
  							le32_to_cpu(res->airtime[i].rx[lmac_ac]),
@@ -85,7 +85,7 @@
  							prev_tx_airtime, prev_rx_airtime,
  							diff_tx_airtime, diff_rx_airtime,
  							clear);
-@@ -618,8 +620,8 @@ mt7915_mcu_rx_all_sta_info_event(struct
+@@ -692,8 +694,8 @@ mt7915_mcu_rx_all_sta_info_event(struct
  						ac,
  						le32_to_cpu(res->airtime[i].tx[lmac_ac]),
  						le32_to_cpu(res->airtime[i].rx[lmac_ac]),

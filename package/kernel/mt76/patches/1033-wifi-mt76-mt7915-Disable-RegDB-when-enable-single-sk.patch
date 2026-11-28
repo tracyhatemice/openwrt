@@ -12,7 +12,7 @@ Subject: [PATCH 1033/1051] wifi: mt76: mt7915: Disable RegDB when enable
 
 --- a/mt7915/debugfs.c
 +++ b/mt7915/debugfs.c
-@@ -1053,10 +1053,16 @@ mt7915_rate_txpower_get(struct file *fil
+@@ -1004,10 +1004,16 @@ mt7915_rate_txpower_get(struct file *fil
  {
  	struct mt7915_phy *phy = file->private_data;
  	struct mt7915_dev *dev = phy->dev;
@@ -30,7 +30,7 @@ Subject: [PATCH 1033/1051] wifi: mt76: mt7915: Disable RegDB when enable
  	ssize_t ret;
  	char *buf;
  	u32 reg;
-@@ -1115,11 +1121,38 @@ mt7915_rate_txpower_get(struct file *fil
+@@ -1066,11 +1072,38 @@ mt7915_rate_txpower_get(struct file *fil
  	len += scnprintf(buf + len, sz - len, "BW160/");
  	mt7915_txpower_puts(HE_RU2x996, 17);
  
@@ -73,7 +73,7 @@ Subject: [PATCH 1033/1051] wifi: mt76: mt7915: Disable RegDB when enable
  
  	ret = simple_read_from_buffer(user_buf, count, ppos, buf, len);
  
-@@ -1297,6 +1330,8 @@ static int
+@@ -1248,6 +1281,8 @@ static int
  mt7915_txpower_info_show(struct seq_file *file, void *data)
  {
  	struct mt7915_phy *phy = file->private;
@@ -82,7 +82,7 @@ Subject: [PATCH 1033/1051] wifi: mt76: mt7915: Disable RegDB when enable
  	struct {
  		u8 category;
  		u8 rsv1;
-@@ -1338,6 +1373,7 @@ mt7915_txpower_info_show(struct seq_file
+@@ -1289,6 +1324,7 @@ mt7915_txpower_info_show(struct seq_file
  		s8 mu_tx_power_manual;
  		u8 rsv3;
  	} __packed basic_info = {};
@@ -90,7 +90,7 @@ Subject: [PATCH 1033/1051] wifi: mt76: mt7915: Disable RegDB when enable
  	int ret;
  
  	ret = mt7915_mcu_get_txpower_sku(phy, (s8 *)&basic_info, sizeof(basic_info),
-@@ -1372,6 +1408,9 @@ mt7915_txpower_info_show(struct seq_file
+@@ -1323,6 +1359,9 @@ mt7915_txpower_info_show(struct seq_file
  	seq_printf(file, "    Theraml Compensation Value: %d\n",
  		   basic_info.thermal_compensate_value);
  
