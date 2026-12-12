@@ -12,7 +12,7 @@ Signed-off-by: Michael-CY Lee <michael-cy.lee@mediatek.com>
 --- a/mt76_connac_mac.c
 +++ b/mt76_connac_mac.c
 @@ -410,6 +410,8 @@ mt76_connac2_mac_write_txwi_80211(struct
- 				  struct sk_buff *skb,
+ 				  struct sk_buff *skb, struct mt76_wcid *wcid,
  				  struct ieee80211_key_conf *key)
  {
 +	struct mt76_phy *mphy =

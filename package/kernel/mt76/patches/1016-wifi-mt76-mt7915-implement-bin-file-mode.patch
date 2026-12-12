@@ -17,8 +17,8 @@ Signed-off-by: Shayne Chen <shayne.chen@mediatek.com>
 
 --- a/eeprom.c
 +++ b/eeprom.c
-@@ -168,6 +168,31 @@ static int mt76_get_of_eeprom(struct mt7
- 	return mt76_get_of_data_from_nvmem(dev, eep, "eeprom", len);
+@@ -206,6 +206,31 @@ mt76_macaddr_deduplicate(struct mt76_phy
+ 		phy->macaddr[5]++;
  }
  
 +bool mt76_check_bin_file_mode(struct mt76_dev *dev)

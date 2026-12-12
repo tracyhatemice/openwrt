@@ -335,8 +335,8 @@ VoW support lands upstream.
  		debugfs_create_u32("dfs_hw_pattern", 0400, dir,
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
-@@ -4348,6 +4348,114 @@ int mt7915_mcu_set_vow_band(struct mt791
- 				 &req, sizeof(req), false);
+@@ -4620,6 +4620,114 @@ int mt7915_mcu_set_vow_band(struct mt791
+ 				 &req, sizeof(req), true);
  }
  
 +/* Extended DRR control used only by the debugfs "vow" tuning knobs. It reaches
@@ -452,10 +452,11 @@ VoW support lands upstream.
  #define MT_BF_PROCESSING	4
 --- a/mt7915/mt7915.h
 +++ b/mt7915/mt7915.h
-@@ -156,6 +156,35 @@ enum vow_drr_ctrl_id {
- 	VOW_DRR_CTRL_STA_PAUSE = 0x30,
- };
+@@ -155,6 +155,36 @@
  
+ /* set in the ATF control word by the vendor driver, without a known name */
+ #define MT7915_VOW_ATF_CTRL_VENDOR		0x00f69e13
++
 +/* Optional developer VoW tuning knobs, exposed via the debugfs "vow" file.
 + * These sit ON TOP of upstream's native ATF (which owns the on/off switch via
 + * the "vow_atf" file and dev->vow_atf_en); this only adds finer-grained,
@@ -488,8 +489,8 @@ VoW support lands upstream.
  
  struct mt7915_sta {
  	struct mt76_wcid wcid; /* must be first */
-@@ -175,6 +204,9 @@ struct mt7915_sta {
- 		u8 flowid_mask;
+@@ -179,6 +209,9 @@ struct mt7915_sta {
+ 		u16 tx_limit;
  		struct mt7915_twt_flow flow[MT7915_MAX_STA_TWT_AGRT];
  	} twt;
 +
