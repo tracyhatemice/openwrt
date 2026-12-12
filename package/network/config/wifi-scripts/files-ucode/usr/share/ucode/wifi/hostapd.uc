@@ -574,20 +574,33 @@ function generate(config) {
 
 	/*
 	 * MTK EDCCA + vendor_vht (ported from pesa1234 next-r4.8.3.rss.mtk
-	 * wifi-scripts shell glue, which only covered the non-ucode variant).
-	 * EDCCA values come from /etc/config/advanced @edcca[0]; defaults match
-	 * pesa's. The edcca_* and vendor_vht hostapd keys are provided by the MTK
-	 * hostapd patches under patches/mtk/.
+	 * wifi-scripts shell glue, updated per c5a6aba0af).
+	 * EDCCA values come from /etc/config/advanced @edcca[0]. Without custom
+	 * options (or when profile is 'auto' or 'default'), emit only edcca_enable
+	 * so the firmware keeps its own per-band thresholds and hostapd its default
+	 * compensation (-6). The edcca_* and vendor_vht hostapd keys are provided
+	 * by the MTK hostapd patches under patches/mtk/.
 	 */
 	let adv = libuci.cursor();
-	append('edcca_enable', adv.get_first('advanced', 'edcca', 'edcca_enable') ?? '1');
-	append('edcca_compensation', adv.get_first('advanced', 'edcca', 'compensation') ?? '-6');
-	append('edcca_threshold', [
-		adv.get_first('advanced', 'edcca', 'thres_0') ?? '-60',
-		adv.get_first('advanced', 'edcca', 'thres_1') ?? '-62',
-		adv.get_first('advanced', 'edcca', 'thres_2') ?? '-59',
-		adv.get_first('advanced', 'edcca', 'thres_3') ?? '-54',
-	]);
+	let int_or_def = (val, lo, hi, def) => {
+		if (val == null || !match(`${val}`, /^-?[0-9]+$/))
+			return def;
+		val = +val;
+		return (val < lo || val > hi) ? def : val;
+	};
+	let edcca_chosen = !(adv.get_first('advanced', 'edcca', 'profile') in [ 'auto', 'default' ]);
+	let edcca_comp = adv.get_first('advanced', 'edcca', 'compensation');
+	let edcca_t0 = adv.get_first('advanced', 'edcca', 'thres_0');
+	append('edcca_enable', int_or_def(adv.get_first('advanced', 'edcca', 'edcca_enable'), 0, 1, 1));
+	if (edcca_chosen && edcca_comp != null)
+		append('edcca_compensation', int_or_def(edcca_comp, -126, 126, -6));
+	if (edcca_chosen && edcca_t0 != null)
+		append('edcca_threshold', [
+			int_or_def(edcca_t0, -126, 0, -60),
+			int_or_def(adv.get_first('advanced', 'edcca', 'thres_1'), -126, 0, -62),
+			int_or_def(adv.get_first('advanced', 'edcca', 'thres_2'), -126, 0, -59),
+			int_or_def(adv.get_first('advanced', 'edcca', 'thres_3'), -126, 0, -54),
+		]);
 	append_vars(config, [ 'vendor_vht' ]);
 
 	/* MTK iBF: implicit TX beamforming enable (emit only if configured) */
