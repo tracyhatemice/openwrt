@@ -30,17 +30,17 @@ Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+E
 
 --- a/src/ap/wpa_auth.h
 +++ b/src/ap/wpa_auth.h
-@@ -421,6 +421,7 @@ struct wpa_auth_callbacks {
- 				   const u8 *eapol, size_t eapol_len);
- #ifdef CONFIG_IEEE80211R_AP
- 	struct wpa_state_machine * (*add_sta)(void *ctx, const u8 *sta_addr);
+@@ -433,6 +433,7 @@ struct wpa_auth_callbacks {
+ 	void (*ft_ds_resp_mld)(void *ctx, const u8 *mld_addr, u16 status);
+ 	bool (*ft_keys_at_reassoc)(void *ctx, const u8 *sta_addr);
+ #endif /* CONFIG_IEEE80211BE */
 +	/* Nonzero defers PTK installation until the post-association retry. */
  	int (*add_sta_ft)(void *ctx, const u8 *sta_addr);
  	int (*set_vlan)(void *ctx, const u8 *sta_addr,
  			struct vlan_description *vlan);
 --- a/src/ap/wpa_auth_ft.c
 +++ b/src/ap/wpa_auth_ft.c
-@@ -2869,7 +2869,7 @@ static inline int wpa_auth_add_sta_ft(st
+@@ -3420,7 +3420,7 @@ static inline int wpa_auth_add_sta_ft(st
  				      const u8 *addr)
  {
  	if (!wpa_auth->cb->add_sta_ft)
@@ -49,7 +49,7 @@ Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+E
  	return wpa_auth->cb->add_sta_ft(wpa_auth->cb_ctx, addr);
  }
  
-@@ -2896,15 +2896,8 @@ void wpa_ft_install_ptk(struct wpa_state
+@@ -3448,15 +3448,8 @@ void wpa_ft_install_ptk(struct wpa_state
  		return;
  	}
  
@@ -69,7 +69,7 @@ Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+E
  		return;
 --- a/src/ap/wpa_auth_glue.c
 +++ b/src/ap/wpa_auth_glue.c
-@@ -1426,9 +1426,15 @@ static int hostapd_wpa_auth_add_sta_ft(v
+@@ -1629,9 +1629,15 @@ static int hostapd_wpa_auth_add_sta_ft(v
  		 * previous association. */
  		wpa_printf(MSG_DEBUG,
  			   "FT: Remove and re-add driver STA entry after successful FT authentication");
