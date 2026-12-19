@@ -1332,7 +1332,7 @@ dnsmasq_localuse()
 dnsmasq_stop()
 {
 	local cfg="$1"
-	local others="" noresolv
+	local others=""
 
 	# When only one of several instances is stopped, another one that
 	# this host resolves through may still be running.
@@ -1344,11 +1344,7 @@ dnsmasq_stop()
 		config_foreach check_other dnsmasq
 	}
 
-	# With noresolv the instance does not use the servers of
-	# resolv.conf.auto, so this host does not use them either.
-	config_get_bool noresolv "$cfg" noresolv 0
-
-	[ "$noresolv" = 0 ] && dnsmasq_localuse "$cfg" && [ -z "$others" ] && {
+	dnsmasq_localuse "$cfg" && [ -z "$others" ] && {
 		ln -sf resolv.conf.auto "$RESOLVCONF.$cfg"
 		mv -f "$RESOLVCONF.$cfg" "$RESOLVCONF"
 		dnsmasq_resolvconf_link
@@ -1509,9 +1505,11 @@ reload_service() {
 	# its configuration file or its parameters have changed, has just
 	# read them, and the signal would reach it before dnsmasq runs in
 	# its jail. That ends the instance or leaves it without a listener.
+	# A skipped signal is no failure of the reload.
 	for cfg in $running; do
-		[ "${cfg#*:}" = "$(instance_sum "${cfg%%:*}")" ] &&
+		if [ "${cfg#*:}" = "$(instance_sum "${cfg%%:*}")" ]; then
 			procd_send_signal dnsmasq "${cfg%%:*}"
+		fi
 	done
 }
 
