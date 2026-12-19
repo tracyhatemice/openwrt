@@ -114,7 +114,7 @@ Signed-off-by: Eric Woudstra <ericwouds@gmail.com>
  #else
  	return NF_ACCEPT;
  #endif
-@@ -241,59 +257,140 @@ static int nf_ct_br_ipv6_check(const str
+@@ -257,63 +273,143 @@ static int nf_ct_br_ipv6_check(const str
  	return 0;
  }
  
@@ -201,31 +201,32 @@ Signed-off-by: Eric Woudstra <ericwouds@gmail.com>
 -	switch (skb->protocol) {
 -	case htons(ETH_P_IP):
 -		if (!pskb_may_pull(skb, sizeof(struct iphdr)))
+-			goto invalid;
 +	proto = skb->protocol;
 +
 +	if (ct && nf_ct_zone_id(nf_ct_zone(ct), CTINFO2DIR(ctinfo)) !=
 +			NF_CT_DEFAULT_ZONE_ID) {
 +		offset = nf_ct_bridge_inner(skb, &proto, &pppoe_len, NULL);
 +		if (offset < 0)
- 			return NF_ACCEPT;
++			goto invalid;
 +	}
 +
 +	switch (proto) {
 +	case htons(ETH_P_IP):
 +		if (!pskb_may_pull(skb, offset + sizeof(struct iphdr)))
-+			goto do_not_track;
++			goto invalid;
  
  		len = skb_ip_totlen(skb);
 -		if (pskb_trim_rcsum(skb, len))
--			return NF_ACCEPT;
+-			return NF_DROP;
 +		if (pppoe_len && pppoe_len != len)
-+			goto do_not_track;
++			goto invalid;
 +		if (pskb_trim_rcsum(skb, offset + len))
-+			goto do_not_track;
++			return NF_DROP;
  
  		if (nf_ct_br_ip_check(skb))
--			return NF_ACCEPT;
-+			goto do_not_track;
+-			goto invalid;
++			goto invalid;
  
  		bridge_state.pf = NFPROTO_IPV4;
 -		ret = nf_ct_br_defrag4(skb, &bridge_state);
@@ -233,21 +234,21 @@ Signed-off-by: Eric Woudstra <ericwouds@gmail.com>
  		break;
  	case htons(ETH_P_IPV6):
 -		if (!pskb_may_pull(skb, sizeof(struct ipv6hdr)))
--			return NF_ACCEPT;
+-			goto invalid;
 +		if (!pskb_may_pull(skb, offset + sizeof(struct ipv6hdr)))
-+			goto do_not_track;
++			goto invalid;
  
  		len = sizeof(struct ipv6hdr) + skb_ipv6_payload_len(skb);
 -		if (pskb_trim_rcsum(skb, len))
--			return NF_ACCEPT;
+-			return NF_DROP;
 +		if (pppoe_len && pppoe_len != len)
-+			goto do_not_track;
++			goto invalid;
 +		if (pskb_trim_rcsum(skb, offset + len))
-+			goto do_not_track;
++			return NF_DROP;
  
  		if (nf_ct_br_ipv6_check(skb))
--			return NF_ACCEPT;
-+			goto do_not_track;
+-			goto invalid;
++			goto invalid;
  
  		bridge_state.pf = NFPROTO_IPV6;
 -		ret = nf_ct_br_defrag6(skb, &bridge_state);
@@ -257,19 +258,25 @@ Signed-off-by: Eric Woudstra <ericwouds@gmail.com>
  		nf_reset_ct(skb);
  		nf_ct_set(skb, NULL, IP_CT_UNTRACKED);
 -		return NF_ACCEPT;
-+		goto do_not_track;
++		goto out;
  	}
  
 -	if (ret != NF_ACCEPT)
 -		return ret;
 +	if (ret == NF_ACCEPT)
 +		ret = nf_conntrack_in(skb, &bridge_state);
-+
-+do_not_track:
-+	if (offset && ret == NF_ACCEPT)
-+		skb_reset_network_header(skb);
++	goto out;
  
 -	return nf_conntrack_in(skb, &bridge_state);
++invalid:
++	nf_reset_ct(skb);
++out:
++	if (offset > 0 && ret == NF_ACCEPT)
++		skb_reset_network_header(skb);
+ 
+-invalid:
+-	nf_reset_ct(skb);
+-	return NF_ACCEPT;
 +	return ret;
  }
  
