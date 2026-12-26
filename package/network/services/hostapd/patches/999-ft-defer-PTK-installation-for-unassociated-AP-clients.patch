@@ -23,21 +23,10 @@ Signed-off-by: Giuseppe Piscitelli <ooonea@gmail.com>
 Assisted-by: OpenAI Codex
 Link: https://patchwork.ozlabs.org/project/hostap/patch/CACmoRBbY__xZOxYfpi0Mo+ErCxk_PsJcfQfjq+7RNeKgObYH-A@mail.gmail.com/
 ---
- src/ap/wpa_auth.h      |  1 +
  src/ap/wpa_auth_ft.c   | 13 +++----------
  src/ap/wpa_auth_glue.c |  8 +++++++-
- 3 files changed, 11 insertions(+), 11 deletions(-)
+ 2 files changed, 10 insertions(+), 11 deletions(-)
 
---- a/src/ap/wpa_auth.h
-+++ b/src/ap/wpa_auth.h
-@@ -433,6 +433,7 @@ struct wpa_auth_callbacks {
- 	void (*ft_ds_resp_mld)(void *ctx, const u8 *mld_addr, u16 status);
- 	bool (*ft_keys_at_reassoc)(void *ctx, const u8 *sta_addr);
- #endif /* CONFIG_IEEE80211BE */
-+	/* Nonzero defers PTK installation until the post-association retry. */
- 	int (*add_sta_ft)(void *ctx, const u8 *sta_addr);
- 	int (*set_vlan)(void *ctx, const u8 *sta_addr,
- 			struct vlan_description *vlan);
 --- a/src/ap/wpa_auth_ft.c
 +++ b/src/ap/wpa_auth_ft.c
 @@ -3420,7 +3420,7 @@ static inline int wpa_auth_add_sta_ft(st
