@@ -1,6 +1,6 @@
 --- a/root/usr/share/ucode/fw4.uc	2026-07-01 09:54:35.812914268 +0300
 +++ b/root/usr/share/ucode/fw4.uc	2026-07-01 09:54:55.802938364 +0300
-@@ -875,6 +875,26 @@
+@@ -947,6 +947,26 @@
  		        this.static_sets() == (fs.readfile(SETSFILE) ?? ""));
  	},
  
@@ -29,7 +29,7 @@
  		let state = null;
 --- a/root/usr/share/firewall4/templates/ruleset.uc	2026-07-01 09:54:35.813882416 +0300
 +++ b/root/usr/share/firewall4/templates/ruleset.uc	2026-07-01 09:55:01.833025066 +0300
-@@ -469,4 +469,31 @@
+@@ -501,5 +501,32 @@
  	}
  {% fw4.includes('table-append') %}
  }
@@ -61,3 +61,4 @@
 +}
 +{% endif %}
  {% fw4.includes('ruleset-append') %}
+ {% fw4.warn_unused_includes() -%}
